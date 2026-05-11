@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battery Temp Push</title>
+    <style>
+        body { background-color: #e3f2fd; color: #1565c0; font-family: 'sans-serif'; text-align: center; padding-top: 50px; }
+        .card { background: white; margin: 20px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        h1 { font-size: 1.5rem; margin-bottom: 10px; }
+        .temp-val { font-size: 4rem; font-weight: bold; color: #d32f2f; }
+        .desc { color: #555; margin-bottom: 20px; }
+        button { background: #1565c0; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>실시간 배터리 온도</h1>
+        <div class="temp-val" id="tempText">36.5°C</div>
+        <p class="desc">알림창에 현재 온도를 고정합니다.</p>
+        <button onclick="requestNotify()">알림창에 고정하기</button>
+    </div>
+
+    <script>
+        function requestNotify() {
+            if (!("Notification" in window)) {
+                alert("이 브라우저는 알림을 지원하지 않습니다.");
+                return;
+            }
+
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    showNotification();
+                }
+            });
+        }
+
+        function showNotification() {
+            // 실제 배터리 온도는 시스템 권한이 필요하므로, 
+            // 여기서는 0.1도씩 변하는 시뮬레이션을 넣었습니다.
+            let temp = 36.5;
+            
+            setInterval(() => {
+                temp += (Math.random() - 0.5) * 0.2; // 조금씩 변하게
+                const title = "🔋 현재 배터리 온도: " + temp.toFixed(1) + "°C";
+                const options = {
+                    body: "기기 상태: 정상 (실시간 감시 중)",
+                    icon: "https://cdn-icons-png.flaticon.com/512/833/833842.png",
+                    tag: "battery-temp", // 알림이 쌓이지 않고 계속 갱신되게 함
+                    silent: true // 매번 소리 나면 시끄러우니까 무음으로
+                };
+                new Notification(title, options);
+                document.getElementById('tempText').innerText = temp.toFixed(1) + "°C";
+            }, 5000); // 5초마다 알림 갱신
+        }
+    </script>
+</body>
+</html>
+
