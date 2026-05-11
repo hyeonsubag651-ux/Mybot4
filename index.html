@@ -2,58 +2,97 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Battery Temp Push</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SYSTEM_CRITICAL_ERROR</title>
     <style>
-        body { background-color: #e3f2fd; color: #1565c0; font-family: 'sans-serif'; text-align: center; padding-top: 50px; }
-        .card { background: white; margin: 20px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
-        h1 { font-size: 1.5rem; margin-bottom: 10px; }
-        .temp-val { font-size: 4rem; font-weight: bold; color: #d32f2f; }
-        .desc { color: #555; margin-bottom: 20px; }
-        button { background: #1565c0; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+        
+        #hacker-video {
+            position: fixed; right: 0; bottom: 0;
+            min-width: 100%; min-height: 100%;
+            z-index: -1; filter: brightness(0.5) sepia(1) hue-rotate(100deg); /* 해커 느낌 초록 필터 */
+        }
+
+        .hacker-text {
+            position: absolute;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-shadow: 0 0 8px #00ff00;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 100;
+            transition: transform 0.1s linear;
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>실시간 배터리 온도</h1>
-        <div class="temp-val" id="tempText">36.5°C</div>
-        <p class="desc">알림창에 현재 온도를 고정합니다.</p>
-        <button onclick="requestNotify()">알림창에 고정하기</button>
-    </div>
+
+    <video id="hacker-video" autoplay loop muted playsinline>
+        <source src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJ6emZueXN6ZzR0bmR6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3ImZXA9djFfaW50ZXJuYWxfZ2lmX2J5X2lkJmN0PXY/o0vwzuFwCGAFO/giphy.mp4" type="video/mp4">
+    </video>
 
     <script>
-        function requestNotify() {
-            if (!("Notification" in window)) {
-                alert("이 브라우저는 알림을 지원하지 않습니다.");
-                return;
-            }
+        // 사용자님이 요청하신 찰진 문구들
+        const phrases = [
+            "케켘 앟앟앟앟앟앟!!!!",
+            "넌 해킹당했땃!!!!",
+            "돈 내놔. ㅠㅠ",
+            "저 거지인데 당신의 핸드폰 해킹해서...",
+            "계좌에서.. 돈좀 빼갈게요..",
+            "으헤헤헿 털리는 중...",
+            "입금 안 하면 폰 폭파함 💥",
+            "잔액 조회 중... (탈탈)",
+            "HACKING_COMPLETE_100%"
+        ];
 
-            Notification.requestPermission().then(permission => {
-                if (permission === "granted") {
-                    showNotification();
-                }
-            });
-        }
-
-        function showNotification() {
-            // 실제 배터리 온도는 시스템 권한이 필요하므로, 
-            // 여기서는 0.1도씩 변하는 시뮬레이션을 넣었습니다.
-            let temp = 36.5;
+        function createText() {
+            const text = document.createElement('div');
+            text.className = 'hacker-text';
+            text.innerText = phrases[Math.floor(Math.random() * phrases.length)];
             
-            setInterval(() => {
-                temp += (Math.random() - 0.5) * 0.2; // 조금씩 변하게
-                const title = "🔋 현재 배터리 온도: " + temp.toFixed(1) + "°C";
-                const options = {
-                    body: "기기 상태: 정상 (실시간 감시 중)",
-                    icon: "https://cdn-icons-png.flaticon.com/512/833/833842.png",
-                    tag: "battery-temp", // 알림이 쌓이지 않고 계속 갱신되게 함
-                    silent: true // 매번 소리 나면 시끄러우니까 무음으로
-                };
-                new Notification(title, options);
-                document.getElementById('tempText').innerText = temp.toFixed(1) + "°C";
-            }, 5000); // 5초마다 알림 갱신
+            // 초기 랜덤 위치
+            let posX = Math.random() * 70;
+            let posY = Math.random() * 90;
+            text.style.left = posX + 'vw';
+            text.style.top = posY + 'vh';
+            text.style.fontSize = (Math.random() * 15 + 20) + 'px';
+            
+            document.body.appendChild(text);
+
+            // 글자가 화면 안에서 튕겨다니게 만들기
+            let velX = (Math.random() - 0.5) * 5;
+            let velY = (Math.random() - 0.5) * 5;
+
+            const move = setInterval(() => {
+                posX += velX;
+                posY += velY;
+
+                // 벽에 닿으면 튕기기
+                if (posX <= 0 || posX >= 80) velX *= -1;
+                if (posY <= 0 || posY >= 95) velY *= -1;
+
+                text.style.left = posX + 'vw';
+                text.style.top = posY + 'vh';
+            }, 30);
+
+            // 7초 뒤에 자연스럽게 삭제 (너무 많아지면 렉걸리니까!)
+            setTimeout(() => {
+                clearInterval(move);
+                text.style.opacity = '0';
+                setTimeout(() => text.remove(), 500);
+            }, 7000);
         }
+
+        // 0.4초마다 새로운 글자 생성
+        setInterval(createText, 400);
+
+        // 터치하면 소리 재생 (여기에 무서운 배경음악 넣으면 최고)
+        window.onclick = () => {
+            const video = document.getElementById('hacker-video');
+            video.muted = false;
+            video.play();
+        };
     </script>
 </body>
 </html>
-
